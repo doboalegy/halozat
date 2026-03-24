@@ -52,7 +52,40 @@ exit
 service password-encription
 ```
 
-### 1.3 Egyéb
+### 1.3 SSH
+
+**SSH (Secure Shell)**: A telnet biztonságos verziója: hálózati kapcsolaton keresztül, titkosítva tudjuk konfigurálni az eszközt.
+
+```bash
+# Hostname megadása
+hostname R1
+
+# Domain name megadása
+ip domain-name magyarorszag.hu
+
+# Felhasználó hozzáadása
+username admin privilege 15 secret Aa12345@
+
+# Vty konfigurálása
+line vty 0 15
+transport input ssh
+login local
+exit
+
+# kripto kulcs generálása
+crypto key generate rsa
+```
+
+### 1.4 Konfiguráció mentése
+
+A hálózati eszközök alapvetően újrainduláskor az alapértelmezett állapotba állnak vissza, de elmenthetjük a jelenleg futó konfigurációt.
+
+```bash
+wr # privilegizált módban -- SW#
+do wr # globális konfigurációs módban -- SW(config)#
+```
+
+### 1.5 Egyéb
 
 **Message of the day**: User exec módban ezt látjuk elsőként
 
@@ -97,12 +130,25 @@ no shut
 ip route 192.168.10.0 255.255.255.0 192.168.30.2
 ```
 
-### 3.3 DHCP
+### 3.3 Dinamikus forgalomirányítás RIP protokollal
+**RIP (Routing Information Protocol)**: 
+```bash
+router rip
+version 2 # ha nem osztályos IP címeket használunk (?)
+no auto-summary
+
+# router hálózatainak megadása
+network 10.10.10.0
+network 192.168.10.0
+```
+
+### 3.4 DHCP
 
 ```bash
 # DHCP
 ip dhcp pool KINA
-network 192.168.10.0
+network 192.168.10.0 255.255.255.0
 default-router 192.168.10.254
 dns-server 10.10.10.1
+ip dhcp excluded address 192.168.10.0 192.168.10.25
 ```
